@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Full Circle · Instagram audit 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="d3.min.js"></script>
+<style>
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Crimson Pro', Georgia, serif;
+  --color-fg: #1F2421; --color-fg-muted: #67706A; --color-bg: #F7F2EA; --color-panel: #FFFFFF; --color-border-line: #E4DCCF;
+  --color-ok: #2E6B55; --color-warn: #B07A3C; --color-bad: #A74A42;
+  --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 26px; --cds-font-size-title: 38px; --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-lg: 24px; --cds-gap-xl: 32px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 14px; --cds-pad-lg: 20px; --cds-pad-xl: 32px; --cds-radius: 12px;
+  --cds-chart-muted: #D8D0C2; --cds-chart-grid: #EEE8DE; --cds-chart-axis: #CFC6B7; --cds-chart-reference: #8A847A; --cds-chart-status-critical: #A74A42;
+  --cds-text-secondary: #67706A; --cds-surface-popover: #FFFFFF; --cds-border: #E0D7C9; --cds-shadow-popover: 0 6px 20px rgba(27, 58, 46, .14);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.site { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 6px 30px 6px 10px; appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%232E6B55'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; cursor: pointer; }
+.site-foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--color-border-line); font-size: 12px; color: var(--color-fg-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 640px) { :root { --cds-font-size-title: 30px; --cds-font-size-heading: 22px; } .site { padding: 16px 12px 40px; } }
+
+.tfc { font-family: var(--font-sans); color: var(--color-fg); }
+.tfc-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .04em; text-transform: uppercase; margin: 0 0 var(--cds-gap-xs); }
+.tfc-title { font-family: var(--font-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin: 0 0 var(--cds-gap-sm); }
+.tfc-lede { font-size: var(--cds-font-size-body); max-width: 72ch; margin: 0 0 var(--cds-gap-xs); line-height: 1.55; }
+.tfc-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
+.tfc-nav { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-sm); margin: 0 0 var(--cds-gap-lg); font-size: var(--cds-font-size-caption); }
+.tfc-nav a { color: var(--color-fg-muted); text-decoration: none; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; }
+.tfc-nav a:hover { color: var(--color-fg); }
+.tfc-sec { margin: 0 0 calc(var(--cds-gap-xl) * 1.4); }
+.tfc-h2 { font-family: var(--font-serif); font-weight: 400; font-size: var(--cds-font-size-heading); margin: 0 0 var(--cds-gap-xs); }
+.tfc-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-md); max-width: 80ch; line-height: 1.5; }
+.tfc-grid { display: grid; gap: var(--cds-gap-md); }
+.tfc-g6 { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.tfc-g3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.tfc-g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.tfc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.tfc-card h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.tfc-card p { margin: 0 0 var(--cds-gap-xs); line-height: 1.5; font-size: var(--cds-font-size-body); }
+.tfc-card .tfc-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.tfc-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+.tfc-kpi-val { font-family: var(--font-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; margin: 0 0 4px; }
+.tfc-kpi-chg { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tfc-chart { position: relative; width: 100%; min-height: 260px; }
+.tfc-chart.tfc-sm { min-height: 200px; }
+.tfc-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-sans); }
+.tfc-chart .tfc-vlab { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+.tfc-chart .domain, .tfc-chart .tick line { stroke: var(--cds-chart-axis); }
+.tfc-chart .tfc-gridl line { stroke: var(--cds-chart-grid); }
+.tfc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 6px; padding: 6px 8px; font-size: var(--cds-font-size-caption); max-width: 260px; z-index: 5; line-height: 1.4; }
+.tfc-tip .tfc-tip-sub { color: var(--cds-text-secondary); }
+.tfc-ctrls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tfc-tablewrap { overflow-x: auto; }
+.tfc-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tfc-table th { text-align: right; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.tfc-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.tfc-table th.tfc-l, .tfc-table td.tfc-l { text-align: left; }
+.tfc-table td.tfc-hook { min-width: 220px; max-width: 360px; text-align: left; }
+.tfc-table td a { color: var(--color-fg); }
+.tfc-table .tfc-best { font-weight: var(--cds-font-weight-medium); color: var(--color-ok); }
+.tfc-flag { display: block; color: var(--color-warn); font-size: 11px; }
+.tfc-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+.tfc-sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.tfc-list { margin: 0; padding-left: 1.1em; line-height: 1.55; font-size: var(--cds-font-size-body); }
+.tfc-list li { margin: 0 0 6px; }
+.tfc-tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+.tfc-ok { color: #2E6B55; border-color: #2E6B55; background: rgba(46, 107, 85, .10); }
+.tfc-bad { color: #A74A42; border-color: #A74A42; background: rgba(167, 74, 66, .10); }
+.tfc-warn { color: #A8732F; border-color: #C9955A; background: rgba(201, 149, 90, .12); }
+.tfc-hero { background: #1B3A2E; color: #EBE3D8; border-radius: var(--cds-radius); padding: var(--cds-pad-xl) var(--cds-pad-lg); margin: 0 0 var(--cds-gap-lg); border-bottom: 5px solid #A74A42; }
+.tfc-hero .tfc-eyebrow, .tfc-hero .tfc-meta { color: #B9CBBF; }
+.tfc-hero .tfc-title { color: #F6F0E8; }
+.tfc-hero .tfc-lede { color: #EBE3D8; }
+.tfc-hero .tfc-num { color: #F3B9A9; }
+.tfc-hero .tfc-nav a { color: #EBE3D8; border-color: rgba(235, 227, 216, .35); }
+.tfc-hero .tfc-nav a:hover { background: rgba(235, 227, 216, .12); }
+.tfc-h2::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #A74A42; vertical-align: 2px; box-shadow: 14px 0 0 #2E6B55; margin-right: 24px; }
+.tfc-g6 .tfc-card { border-top: 3px solid #2E6B55; }
+.tfc-table .tfc-best { color: #2E6B55; }
+.tfc-num { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.tfc details { font-size: var(--cds-font-size-body); }
+.tfc details summary { cursor: pointer; color: var(--color-fg-muted); }
+@media print { .tfc-nav, .tfc-ctrls select { display: none; } }
+</style>
+<script src="data.js"></script>
+<script src="runtime.js"></script>
+</head>
+<body>
+<main class="site" id="dash-root">
+
+
+<div class="tfc">
+<header id="top" class="tfc-hero">
+  <p class="tfc-eyebrow">The Full Circle · @thefullcirclein · Instagram audit 2026</p>
+  <h1 class="tfc-title">Instagram audit: where we stand, what's working, and what to post next</h1>
+  <p class="tfc-lede" data-read lang="en">From 1 Jan to 10 Dec the account got <span class="tfc-num" data-draw="v" data-source="ytd" data-field="total" data-where="metric=views" data-fmt="k">—</span> views and <span class="tfc-num" data-draw="v" data-source="ytd" data-field="total" data-where="metric=follows" data-fmt="int">—</span> new follows. Since July, daily views are <span class="tfc-num" data-draw="v" data-source="ytd" data-field="change" data-where="metric=views" data-fmt="spct">—</span> vs January to June, while daily follows are <span class="tfc-num" data-draw="v" data-source="ytd" data-field="change" data-where="metric=follows" data-fmt="spct">—</span>. The typical feed post reached <span class="tfc-num" data-draw="v" data-source="monthly" data-field="med_reach" data-where="month=2026-03" data-fmt="int">—</span> accounts in March and <span class="tfc-num" data-draw="v" data-source="monthly" data-field="med_reach" data-where="month=2026-11" data-fmt="int">—</span> in November. In the last 40 days, views are <span class="tfc-num" data-draw="v" data-source="kpis" data-field="change" data-where="metric=views" data-fmt="spct">—</span> and follows <span class="tfc-num" data-draw="v" data-source="kpis" data-field="change" data-where="metric=follows" data-fmt="spct">—</span> vs the 40 days before. Going First guest clips bring the reach. Our own explainers, games and carousels bring the sends, saves and comments. Neither turns viewers into followers yet.</p>
+  <p class="tfc-meta">Account data 1 Jan to 10 Dec 2026 (reach from 1 Oct, profile visits from 11 Sep), post data 31 Dec 2025 to 9 Dec. Sources: Meta Insights exports, plus the live profile reviewed on 11 Dec 2026. Built against the Organic Growth Plan v4, the Brand AI Prompt, the Mental Health Marketing Playbook and the Dec audit.</p>
+  <nav class="tfc-nav" aria-label="Sections">
+    <a href="#glance">At a glance</a><a href="#trend">Daily trend</a><a href="#months">Month on month</a><a href="#formats">Formats and pillars</a><a href="#captions">Captions and hashtags</a><a href="#creative">Creative review</a><a href="#stories">Stories</a><a href="#audience">Audience</a><a href="#plan">Growth plan check</a><a href="#verdict">Working / not working</a><a href="#posts">All posts</a>
+  </nav>
+</header>
+
+<section class="tfc-sec" id="glance">
+  <h2 class="tfc-h2">At a glance</h2>
+  <div class="tfc-ctrls"><label for="glance-period">Period</label>
+    <select class="dash-select" id="glance-period" aria-label="Period for the headline numbers"><option value="ytd">Year to date (1 Jan to 10 Dec)</option><option value="recent">Last 40 days vs the 40 before</option></select></div>
+  <div id="glance-ytd">
+  <p class="tfc-sub">Totals for 1 Jan to 10 Dec. The change compares the daily average since 1 Jul with 1 Jan to 30 Jun. Reach and profile visits only start in Oct and Sep in the export, so they sit in the last-40-days view. Account totals include any boosted or paid activity.</p>
+  <div class="tfc-grid tfc-g6">
+    <div class="tfc-card" id="ytd-views"><p class="tfc-kpi-label">Views this year</p><p class="tfc-kpi-val" data-draw="v" data-source="ytd" data-field="total" data-where="metric=views" data-fmt="k">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="ytd" data-field="change" data-where="metric=views" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">a day since Jul (<span data-draw="v" data-source="ytd" data-field="h2_avg" data-where="metric=views" data-fmt="k">—</span> vs <span data-draw="v" data-source="ytd" data-field="h1_avg" data-where="metric=views" data-fmt="k">—</span>)</span></p></div>
+    <div class="tfc-card" id="ytd-follows"><p class="tfc-kpi-label">New follows this year</p><p class="tfc-kpi-val" data-draw="v" data-source="ytd" data-field="total" data-where="metric=follows" data-fmt="int">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="ytd" data-field="change" data-where="metric=follows" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">a day since Jul (<span data-draw="v" data-source="ytd" data-field="h2_avg" data-where="metric=follows" data-fmt="dec1">—</span> vs <span data-draw="v" data-source="ytd" data-field="h1_avg" data-where="metric=follows" data-fmt="dec1">—</span>)</span></p></div>
+    <div class="tfc-card" id="ytd-clicks"><p class="tfc-kpi-label">Link clicks this year</p><p class="tfc-kpi-val" data-draw="v" data-source="ytd" data-field="total" data-where="metric=link_clicks" data-fmt="k">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="ytd" data-field="change" data-where="metric=link_clicks" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">a day since Jul (<span data-draw="v" data-source="ytd" data-field="h2_avg" data-where="metric=link_clicks" data-fmt="int">—</span> vs <span data-draw="v" data-source="ytd" data-field="h1_avg" data-where="metric=link_clicks" data-fmt="int">—</span>)</span></p></div>
+    <div class="tfc-card" id="ytd-inter"><p class="tfc-kpi-label">Interactions this year</p><p class="tfc-kpi-val" data-draw="v" data-source="ytd" data-field="total" data-where="metric=interactions" data-fmt="k">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="ytd" data-field="change" data-where="metric=interactions" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">a day since Jul (<span data-draw="v" data-source="ytd" data-field="h2_avg" data-where="metric=interactions" data-fmt="int">—</span> vs <span data-draw="v" data-source="ytd" data-field="h1_avg" data-where="metric=interactions" data-fmt="int">—</span>)</span></p></div>
+    <div class="tfc-card" id="ytd-posts"><p class="tfc-kpi-label">Feed posts this year</p><p class="tfc-kpi-val" data-draw="v" data-source="facts" data-field="value" data-where="key=ytd_posts" data-fmt="int">—</p><p class="tfc-kpi-chg"><span class="tfc-note">about <span data-draw="v" data-source="facts" data-field="value" data-where="key=ytd_posts_per_week" data-fmt="dec1">—</span> a week</span></p></div>
+    <div class="tfc-card" id="ytd-medreach"><p class="tfc-kpi-label">Median reach per feed post</p><p class="tfc-kpi-val" data-draw="v" data-source="facts" data-field="value" data-where="key=ytd_med_reach" data-fmt="int">—</p><p class="tfc-kpi-chg"><span class="tfc-note">full year; Mar <span data-draw="v" data-source="monthly" data-field="med_reach" data-where="month=2026-03" data-fmt="int">—</span>, Nov <span data-draw="v" data-source="monthly" data-field="med_reach" data-where="month=2026-11" data-fmt="int">—</span></span></p></div>
+  </div>
+  </div>
+  <div id="glance-recent" hidden>
+  <p class="tfc-sub">Daily averages from account Insights, 1 Nov to 10 Dec, compared with 22 Sep to 31 Oct. The reach comparison uses 1 to 31 Oct, the first month in the reach export. Account totals include any boosted or paid activity.</p>
+  <div class="tfc-grid tfc-g6">
+    <div class="tfc-card" id="kpi-views"><p class="tfc-kpi-label">Views a day</p><p class="tfc-kpi-val" data-draw="v" data-source="kpis" data-field="cur" data-where="metric=views" data-fmt="k">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="kpis" data-field="change" data-where="metric=views" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">from <span data-draw="v" data-source="kpis" data-field="prior" data-where="metric=views" data-fmt="k">—</span></span></p></div>
+    <div class="tfc-card" id="kpi-reach"><p class="tfc-kpi-label">Accounts reached a day</p><p class="tfc-kpi-val" data-draw="v" data-source="kpis" data-field="cur" data-where="metric=reach" data-fmt="k">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="kpis" data-field="change" data-where="metric=reach" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">from <span data-draw="v" data-source="kpis" data-field="prior" data-where="metric=reach" data-fmt="k">—</span> (Oct)</span></p></div>
+    <div class="tfc-card" id="kpi-follows"><p class="tfc-kpi-label">New follows a day</p><p class="tfc-kpi-val" data-draw="v" data-source="kpis" data-field="cur" data-where="metric=follows" data-fmt="dec1">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="kpis" data-field="change" data-where="metric=follows" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">from <span data-draw="v" data-source="kpis" data-field="prior" data-where="metric=follows" data-fmt="dec1">—</span></span></p></div>
+    <div class="tfc-card" id="kpi-visits"><p class="tfc-kpi-label">Profile visits a day</p><p class="tfc-kpi-val" data-draw="v" data-source="kpis" data-field="cur" data-where="metric=profile_visits" data-fmt="int">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="kpis" data-field="change" data-where="metric=profile_visits" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">from <span data-draw="v" data-source="kpis" data-field="prior" data-where="metric=profile_visits" data-fmt="int">—</span></span></p></div>
+    <div class="tfc-card" id="kpi-clicks"><p class="tfc-kpi-label">Link clicks a day</p><p class="tfc-kpi-val" data-draw="v" data-source="kpis" data-field="cur" data-where="metric=link_clicks" data-fmt="int">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="kpis" data-field="change" data-where="metric=link_clicks" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">from <span data-draw="v" data-source="kpis" data-field="prior" data-where="metric=link_clicks" data-fmt="int">—</span></span></p></div>
+    <div class="tfc-card" id="kpi-inter"><p class="tfc-kpi-label">Interactions a day</p><p class="tfc-kpi-val" data-draw="v" data-source="kpis" data-field="cur" data-where="metric=interactions" data-fmt="int">—</p><p class="tfc-kpi-chg"><span data-draw="v" data-source="kpis" data-field="change" data-where="metric=interactions" data-fmt="spct" data-tone="up">—</span> <span class="tfc-note">from <span data-draw="v" data-source="kpis" data-field="prior" data-where="metric=interactions" data-fmt="int">—</span></span></p></div>
+  </div>
+  </div>
+  <div class="tfc-grid tfc-g3" style="margin-top: var(--cds-gap-md);">
+    <div class="tfc-card" id="fact-volume"><h3>Volume is not the problem</h3><p><span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=focus_posts" data-fmt="int">—</span> feed posts in 39 days, about <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=posts_per_day" data-fmt="dec1">—</span> a day. The account has <span class="tfc-num" data-draw="v" data-source="profile" data-field="value" data-where="metric=followers" data-fmt="k">—</span> followers and <span class="tfc-num" data-draw="v" data-source="profile" data-field="value" data-where="metric=total_posts" data-fmt="int">—</span> posts in total.</p></div>
+    <div class="tfc-card" id="fact-gf"><h3>One format carries the reach</h3><p>Going First made up <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=gf_reach_share" data-fmt="pct0">—</span> of all feed reach since 1 Nov, from just <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=gf_posts_focus" data-fmt="int">—</span> posts. Those posts brought <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=gf_follows_focus" data-fmt="int">—</span> follows in total.</p></div>
+    <div class="tfc-card" id="fact-convert"><h3>Viewers rarely take the next step</h3><p>For every 1,000 accounts reached in a day, about <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=visits_per_1k" data-fmt="dec1">—</span> visit the profile and <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=follows_per_1k_acct" data-fmt="dec2">—</span> follow. The bio has no ₹999 offer and no WhatsApp link to turn those visits into anything.</p></div>
+  </div>
+</section>
+
+<section class="tfc-sec" id="trend">
+  <h2 class="tfc-h2">Daily trend, 1 Jan to 10 Dec</h2>
+  <p class="tfc-sub">For the full year, the thin line is each day and the thick line is the 7-day average. Dots along the bottom are feed posts, sized by reach, and the biggest are labelled. Reach starts in October and profile visits in September, because that is where those exports begin. Switch the period to 1 Nov to 10 Dec for the day-by-day view.</p>
+  <ul class="tfc-list tfc-sub" style="margin-bottom: var(--cds-gap-md);">
+    <li><b>Early January and March:</b> views and link clicks jump far above normal, which looks like paid campaigns.</li>
+    <li><b>7 to 19 January:</b> views read close to zero even though posts went out. This is probably a gap in the export, not a real drop.</li>
+    <li><b>March to June:</b> the strongest stretch of the year, carried by the early Going First clips and a few one-off reels that took off.</li>
+    <li><b>July:</b> after no posts from 26 Jun to 5 Jul, views fell to a fraction of June's level and took until about 22 Jul to recover. Gaps in posting cost us.</li>
+    <li><b>Oct to Dec:</b> each Going First drop (Ep 4 on 8 Oct, the Ep 5 teaser on 17 Nov, Shruti Seth on 3 Dec, Ridhi Dogra on 9 Dec) lines up with a jump in views. Between drops, views drift back down.</li>
+  </ul>
+  <div class="tfc-card" id="trend-card">
+    <div class="tfc-ctrls"><label for="trend-range">Period</label>
+      <select class="dash-select" id="trend-range" aria-label="Period for the daily trend"><option value="year">1 Jan to 10 Dec</option><option value="recent">1 Nov to 10 Dec</option></select>
+      <label for="trend-metric">Metric</label>
+      <select class="dash-select" id="trend-metric" aria-label="Metric for the daily trend">
+        <option value="views">Views</option><option value="reach">Accounts reached</option><option value="follows">New follows</option><option value="profile_visits">Profile visits</option><option value="interactions">Interactions</option><option value="link_clicks">Link clicks</option>
+      </select></div>
+    <div class="tfc-chart" data-draw="trend" data-source="daily posts" style="min-height:320px">—</div>
+  </div>
+</section>
+
+<section class="tfc-sec" id="months">
+  <h2 class="tfc-h2">Month on month, Jan to Dec 2026</h2>
+  <p class="tfc-sub">Account views peaked in March and May. Over the same months the typical feed post reached fewer people: the median fell from March to November while we kept posting at the same rate. December covers 1 to 10 Dec only. Early January and March also show link-click bursts far above normal, which look like paid campaigns, so treat those months' account totals with care.</p>
+  <div class="tfc-grid tfc-g3">
+    <div class="tfc-card" id="m-views"><h3>Account views per month</h3><div class="tfc-chart tfc-sm" data-draw="mbar" data-field="views" data-source="monthly">—</div></div>
+    <div class="tfc-card" id="m-reach"><h3>Median reach of a feed post</h3><div class="tfc-chart tfc-sm" data-draw="mbar" data-field="med_reach" data-source="monthly">—</div></div>
+    <div class="tfc-card" id="m-follows"><h3>New follows per month</h3><div class="tfc-chart tfc-sm" data-draw="mbar" data-field="follows" data-source="monthly">—</div></div>
+  </div>
+  <div class="tfc-card" id="m-table" style="margin-top: var(--cds-gap-md);">
+    <h3>Monthly scorecard</h3>
+    <p class="tfc-note">Posts and rates come from the post export; views and follows from account Insights. "Per 1k" means per 1,000 accounts reached. Posts flagged in the notes (boosted or trial reels) are left out of the rates.</p>
+    <div class="tfc-tablewrap">
+      <table class="tfc-table" data-source="monthly" data-row-key="month">
+        <thead><tr><th class="tfc-l" data-field="label">Month</th><th data-field="posts">Posts</th><th data-field="reels">Reels</th><th data-field="carousels">Carousels</th><th data-field="images">Images</th><th data-field="med_reach">Median post reach</th><th data-field="sh1k">Sends per 1k</th><th data-field="sv1k">Saves per 1k</th><th data-field="views">Account views</th><th data-field="follows">New follows</th><th class="tfc-l" data-field="best_hook">Best post</th></tr></thead>
+        <tbody data-draw="mtable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="tfc-sec" id="formats">
+  <h2 class="tfc-h2">Formats and content pillars</h2>
+  <p class="tfc-sub">Reach shows who saw it. Sends (shared by DM), saves and follows per 1,000 reached show whether it was worth passing on, keeping or following for. The growth plan treats sends as the main engine. Pillars since 1 Nov were tagged by hand; earlier posts were tagged from caption keywords.</p>
+  <div class="tfc-ctrls"><label for="cut-window">Period</label>
+    <select class="dash-select" id="cut-window" aria-label="Period for the format and pillar tables"><option value="year">Full year (31 Dec 2025 to 9 Dec 2026)</option><option value="focus">1 Nov to 9 Dec</option></select></div>
+  <div class="tfc-grid">
+    <div class="tfc-card" id="t-format"><h3>By format</h3><p class="tfc-note">Over the year, reels get about twice the median reach of carousels and images. Carousels earn the most saves for every person who sees them.</p>
+      <div class="tfc-tablewrap"><table class="tfc-table" data-source="cuts" data-row-key="key"><thead><tr><th class="tfc-l" data-field="group">Format</th><th data-field="posts">Posts</th><th data-field="med_reach">Median reach</th><th data-field="reach">Total reach</th><th data-field="sh1k">Sends per 1k</th><th data-field="sv1k">Saves per 1k</th><th data-field="fo1k">Follows per 1k</th><th data-field="cm1k">Comments per 1k</th><th data-field="er">Engagement rate</th></tr></thead><tbody data-draw="cuttable" data-dim="format"></tbody></table></div></div>
+    <div class="tfc-card" id="t-pillar"><h3>By content pillar</h3><p class="tfc-note">Green marks the best value in each column (pillars with 3+ posts). Over the year, Going First leads on reach and games lead on comments, while event recaps and journalling carousels have the lowest median reach. Switch to 1 Nov to 9 Dec for the recent picture.</p>
+      <div class="tfc-tablewrap"><table class="tfc-table" data-source="cuts" data-row-key="key"><thead><tr><th class="tfc-l" data-field="group">Pillar</th><th data-field="posts">Posts</th><th data-field="med_reach">Median reach</th><th data-field="reach">Total reach</th><th data-field="sh1k">Sends per 1k</th><th data-field="sv1k">Saves per 1k</th><th data-field="fo1k">Follows per 1k</th><th data-field="cm1k">Comments per 1k</th><th data-field="er">Engagement rate</th></tr></thead><tbody data-draw="cuttable" data-dim="pillar"></tbody></table></div></div>
+    <div class="tfc-card" id="scatter-card"><h3>Reach posts vs send posts</h3><p class="tfc-note">Each dot is a post in the period picked above. Further right means more reach (log scale); higher means more DM sends per 1,000 reached. The guest clips sit bottom right: big reach, few sends. Relatable explainers sit top left: small reach, but people pass them on.</p>
+      <div class="tfc-legend"><span><i class="tfc-sw" data-sw="0"></i>Reel</span><span><i class="tfc-sw" data-sw="1"></i>Carousel</span><span><i class="tfc-sw" data-sw="2"></i>Image</span></div>
+      <div class="tfc-chart" data-draw="scatter" data-source="posts postrates" style="min-height:340px">—</div></div>
+  </div>
+</section>
+
+<section class="tfc-sec" id="captions">
+  <h2 class="tfc-h2">Captions, hashtags and calls to action</h2>
+  <p class="tfc-sub">These use the full year, since one month has too few posts to compare. They show what goes together, not proof of what causes what: Going First posts, for example, all ask people to watch the full episode.</p>
+  <div class="tfc-grid tfc-g2">
+    <div class="tfc-card" id="c-hash"><h3>Five or fewer hashtags reach further</h3><p class="tfc-note">Median reach per post by hashtag count. The Brand AI Prompt's cap of 5, always including #TheFullCircle, matches the data. Two Men's Day reels used 20 or more.</p><div class="tfc-chart tfc-sm" data-draw="hbar" data-dim="hashtags" data-metric="med_reach" data-source="cuts">—</div></div>
+    <div class="tfc-card" id="c-cta-send"><h3>Asking for a comment or a send gets more sends</h3><p class="tfc-note">DM sends per 1,000 reached, by the main ask in the caption. Most posts have no clear ask at all.</p><div class="tfc-chart tfc-sm" data-draw="hbar" data-dim="cta" data-metric="sh1k" data-source="cuts">—</div></div>
+    <div class="tfc-card" id="c-cta-save"><h3>"Save this" works when there is something to keep</h3><p class="tfc-note">Saves per 1,000 reached, by the main ask in the caption.</p><div class="tfc-chart tfc-sm" data-draw="hbar" data-dim="cta" data-metric="sv1k" data-source="cuts">—</div></div>
+    <div class="tfc-card" id="c-guest"><h3>Guest-led posts reach more but convert less</h3><p class="tfc-note">Follows per 1,000 reached. Guest-led covers Going First and other celebrity or creator clips.</p><div class="tfc-chart tfc-sm" data-draw="hbar" data-dim="guest" data-metric="fo1k" data-source="cuts">—</div></div>
+    <div class="tfc-card" id="c-hook"><h3>A question as the first caption line doesn't lift engagement</h3><p class="tfc-note">Engagement rate (likes, comments, sends and saves per account reached). The hook that matters is the one on screen in the first second.</p><div class="tfc-chart tfc-sm" data-draw="hbar" data-dim="hook" data-metric="er" data-source="cuts">—</div></div>
+    <div class="tfc-card" id="c-copy"><h3>What the captions are doing</h3>
+      <ul class="tfc-list">
+        <li>The 5 and 6 Dec captions close on "At The Full Circle, we're here to listen", which the brand prompt bans as a sign-off.</li>
+        <li>Bracketed keyword lists are fine for search but read as brand copy. Keep them to one line at the end, as the brand prompt says.</li>
+        <li>Booking asks ("link in bio") point to a Linktree whose handle reads "thefullcircleit", not "thefullcirclein". Worth checking.</li>
+        <li>Clinical words lead the condition posts ("Living with depression…", "ADHD can show up…"). The playbook and brand prompt both say to open on the life moment.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section class="tfc-sec" id="creative">
+  <h2 class="tfc-h2">Creative review: what the posts look like and why it matters</h2>
+  <p class="tfc-sub">From the live grid, 11 Dec. The feed is very consistent: deep forest green, brick red, cream and a serif headline font on almost every tile. That builds recognition, but in the grid many tiles look alike. What stops the scroll is a real face, a big number or a game.</p>
+  <div class="tfc-grid tfc-g3">
+    <div class="tfc-card" id="cr-gf"><span class="tfc-tag tfc-ok">Working for reach</span><h3>Going First covers</h3><p>Tight close-up of a known face, warm light, a serif question on deep green ("Are we passing our fears onto our children?"). The Ridhi Dogra teaser reached <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=17956919781312952" data-fmt="int">—</span> accounts with <span class="tfc-num" data-draw="v" data-source="posts" data-field="likes" data-where="id=17956919781312952" data-fmt="int">—</span> likes, but brought <span class="tfc-num" data-draw="v" data-source="posts" data-field="follows" data-where="id=17956919781312952" data-fmt="int">—</span> follows. Shruti Seth's "saying no" clip reached <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=18256243441310218" data-fmt="int">—</span> and brought <span class="tfc-num" data-draw="v" data-source="posts" data-field="follows" data-where="id=18256243441310218" data-fmt="int">—</span>.</p><p class="tfc-note">Fix: open on the struggle line, keep Nupoor's question, end on a Full Circle line and a DM keyword (plan Series 4).</p></div>
+    <div class="tfc-card" id="cr-clin"><span class="tfc-tag tfc-warn">Right idea, weak packaging</span><h3>Clinician explainer template</h3><p>Same green panel, a red highlight box and the clinician's face ("They said 'I'm fine.' Now what?"). It looks like a Going First cover without the famous face, so it reads as "another podcast". The Nishtha Khurana check-in reel reached <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=18121760846100684" data-fmt="int">—</span>.</p><p class="tfc-note">Fix: give each clinician a fixed corner and series tag ("What's behind it · Ep 3") so the cover says "series", and lead with the viewer's words.</p></div>
+    <div class="tfc-card" id="cr-acne"><span class="tfc-tag tfc-ok">Working for sends</span><h3>The real client story (acne, camera off)</h3><p>"Why do men hide their pain?" in big red type, over one specific, unglamorous story. <span class="tfc-num" data-draw="v" data-source="posts" data-field="shares" data-where="id=17967675324235683" data-fmt="int">—</span> sends from <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=17967675324235683" data-fmt="int">—</span> reached, the best send rate of the period at <span class="tfc-num" data-draw="v" data-source="postrates" data-field="sh1k" data-where="id=17967675324235683" data-fmt="dec0">—</span> per 1,000.</p><p class="tfc-note">Specific beats general. One paraphrased, consented story (with clinical sign-off) is worth more than a "Men deserve to be heard" post.</p></div>
+    <div class="tfc-card" id="cr-fog"><span class="tfc-tag tfc-ok">Working for saves</span><h3>Big-number tips carousel</h3><p>"5 boring habits that actually clear brain fog · Therapist-approved": a huge serif "5", a black-and-white photo, a red accent. <span class="tfc-num" data-draw="v" data-source="postrates" data-field="sv1k" data-where="id=18079575212774762" data-fmt="dec1">—</span> saves per 1,000 reached. "Two things can be true" (red and green Venn, "Tired &amp; Grateful") reached <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=18451416262195345" data-fmt="int">—</span> with <span class="tfc-num" data-draw="v" data-source="posts" data-field="saves" data-where="id=18451416262195345" data-fmt="int">—</span> saves.</p><p class="tfc-note">A promise in the cover (a number, "therapist-approved") plus something to try tonight.</p></div>
+    <div class="tfc-card" id="cr-game"><span class="tfc-tag tfc-ok">Working for comments</span><h3>"First word you see" word search</h3><p>A letter grid on green or terracotta. The 12 Nov and 27 Nov versions drew <span class="tfc-num" data-draw="v" data-source="posts" data-field="comments" data-where="id=17996570304099837" data-fmt="int">—</span> and <span class="tfc-num" data-draw="v" data-source="posts" data-field="comments" data-where="id=18141699523647792" data-fmt="int">—</span> comments. Games made <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=game_comment_share" data-fmt="pct0">—</span> of all feed comments since 1 Nov. Wrapped 2026 added <span class="tfc-num" data-draw="v" data-source="posts" data-field="shares" data-where="id=17960458347317145" data-fmt="int">—</span> sends.</p><p class="tfc-note">Answers reveal nothing personal, so people join in public. Make it a weekly slot.</p></div>
+    <div class="tfc-card" id="cr-ocd"><span class="tfc-tag tfc-warn">Works, but off-brief</span><h3>Villain trend: OCD</h3><p>Office sketch with a pink-red wash. <span class="tfc-num" data-draw="v" data-source="postrates" data-field="sh1k" data-where="id=17913043263665785" data-fmt="dec0">—</span> sends per 1,000, so the trend format travels. But it leads on the OCD label, which the brand prompt bans.</p><p class="tfc-note">Keep the sketch, open on the moment ("checked the stove 4 times"), and let a clinician add "worth checking with someone" at the end.</p></div>
+    <div class="tfc-card" id="cr-ill"><span class="tfc-tag tfc-bad">Not working</span><h3>Illustrated Men's Day series</h3><p>"Meet the Strong Man" and "Meet the Responsible Man": flat cream and teal buildings, condensed bold type, no human face. They reached <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=18123167987052439" data-fmt="int">—</span> and <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=18017556743957301" data-fmt="int">—</span>, among the lowest of the campaign.</p><p class="tfc-note">Archetype posts need a person and a moment. The street vox pop did better on sends.</p></div>
+    <div class="tfc-card" id="cr-event"><span class="tfc-tag tfc-bad">Not working</span><h3>Event recap montages</h3><p>Crowd photos, small text, logos. Manotsava reached <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=18126771929595775" data-fmt="int">—</span> and the Wall Series men's edition <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=18202775209384188" data-fmt="int">—</span>, with <span class="tfc-num" data-draw="v" data-source="posts" data-field="shares" data-where="id=18126771929595775" data-fmt="int">—</span> and <span class="tfc-num" data-draw="v" data-source="posts" data-field="shares" data-where="id=18202775209384188" data-fmt="int">—</span> sends.</p><p class="tfc-note">Post one 30-second insight from the event instead ("the answer most people wrote on the wall was…").</p></div>
+    <div class="tfc-card" id="cr-fine"><span class="tfc-tag tfc-bad">Not working</span><h3>"I'm fine" typographic static</h3><p>"I'M FINE" repeated in red serif with an illustrated hand. It reached <span class="tfc-num" data-draw="v" data-source="posts" data-field="reach" data-where="id=18356823880266908" data-fmt="int">—</span> and was posted the day after a reel on the same "I'm fine" theme.</p><p class="tfc-note">One theme a week, one execution. Fold feelings posts into clinician-led "What's behind it".</p></div>
+  </div>
+  <div class="tfc-card" id="cr-profile" style="margin-top: var(--cds-gap-md);"><h3>Profile and highlights</h3>
+    <ul class="tfc-list">
+      <li>Bio: "Science-backed therapy and psychiatric care" plus a phone number. No life-language line, no ₹999 intro offer, no WhatsApp link.</li>
+      <li>Highlights: The Wall Series, Going First, Media Mentions, Partnerships, Podcast, May Mindshift. "May Mindshift" is still up in December. There is no "Start here", "Meet our therapists" or "How therapy works".</li>
+      <li>Pinned: the Ridhi Dogra teaser only. Pin Wrapped 2026 and a "what happens in your first session" explainer beside it.</li>
+      <li>Some posts reach under 200 accounts and aren't on the grid (for example the 7 Dec appraisal POV). They look like trial reels. That matches the plan, so use them to test hooks, not as main posts.</li>
+    </ul></div>
+</section>
+
+<section class="tfc-sec" id="stories">
+  <h2 class="tfc-h2">Stories reach almost nobody</h2>
+  <p class="tfc-sub">The typical story reached <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=story_median" data-fmt="int">—</span> accounts, about <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=story_pct" data-fmt="pct1">—</span> of followers. Across <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=story_n" data-fmt="int">—</span> stories there were <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=story_replies" data-fmt="int">—</span> replies and <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=story_link_clicks" data-fmt="int">—</span> link clicks. The three that broke out were a share tagging Shruti Seth, the Digital Women Awards live, and one uncaptioned story on 8 Dec (worth checking what it was). The plan's Add Yours and anonymous-question layer runs on Stories, so this needs fixing first: daily stories, a question sticker, and reshares of every new post.</p>
+  <div class="tfc-card" id="stories-card"><h3>Reach of each story, 2 Nov to 8 Dec (log scale)</h3><div class="tfc-chart" data-draw="stories" data-source="stories facts" style="min-height:260px">—</div></div>
+</section>
+
+<section class="tfc-sec" id="audience">
+  <h2 class="tfc-h2">Who follows vs who we are reaching now</h2>
+  <p class="tfc-sub">Two audience exports were shared. The first, with followers across countries, looks like the follower base: mostly women aged 25 to 54, led by Mumbai. The second, India only and exported with the 1 to 9 Dec follows, looks like the accounts reached recently: mostly men aged 18 to 44, led by Delhi. Please confirm which export is which. If it holds, the guest clips are reaching a different crowd from the one that follows us, which would explain why reach isn't turning into follows.</p>
+  <div class="tfc-grid tfc-g2">
+    <div class="tfc-card" id="aud-f"><h3>Followers (export 2)</h3><div class="tfc-legend"><span><i class="tfc-sw" data-sw="0"></i>Women</span><span><i class="tfc-sw" data-sw="1"></i>Men</span></div><div class="tfc-chart tfc-sm" data-draw="aud" data-aud="Followers" data-source="audience">—</div><div class="tfc-chart tfc-sm" data-draw="cities" data-aud="Followers" data-source="cities" style="min-height:170px">—</div></div>
+    <div class="tfc-card" id="aud-r"><h3>Recently reached (export 3)</h3><div class="tfc-legend"><span><i class="tfc-sw" data-sw="0"></i>Women</span><span><i class="tfc-sw" data-sw="1"></i>Men</span></div><div class="tfc-chart tfc-sm" data-draw="aud" data-aud="Recently reached" data-source="audience">—</div><div class="tfc-chart tfc-sm" data-draw="cities" data-aud="Recently reached" data-source="cities" style="min-height:170px">—</div></div>
+  </div>
+</section>
+
+<section class="tfc-sec" id="plan">
+  <h2 class="tfc-h2">Growth plan v4: the five hypotheses, checked against Insights</h2>
+  <p class="tfc-sub">The plan was written before anyone had seen Insights. This is where each hypothesis stands now.</p>
+  <div class="tfc-tablewrap"><table class="tfc-table"><thead><tr><th class="tfc-l">#</th><th class="tfc-l">Hypothesis</th><th class="tfc-l">Verdict</th><th class="tfc-l">Evidence</th></tr></thead><tbody>
+    <tr><td class="tfc-l">H1</td><td class="tfc-l">Hits, no formats</td><td class="tfc-l"><span class="tfc-tag tfc-warn">Half true</span></td><td class="tfc-l">Going First is <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=top20_gf" data-fmt="int">—</span> of the year's top 20 posts by reach: a repeatable hit format. The other top posts are one-off reels with nothing in common.</td></tr>
+    <tr><td class="tfc-l">H2</td><td class="tfc-l">The topic travels, the brand doesn't</td><td class="tfc-l"><span class="tfc-tag tfc-bad">Confirmed</span></td><td class="tfc-l">The top 10 posts convert at <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=top10_fo1k" data-fmt="dec2">—</span> follows per 1,000 reached, the same as everything else (<span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=rest_fo1k" data-fmt="dec2">—</span>). They also get half the sends (<span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=top10_sh1k" data-fmt="dec1">—</span> vs <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=rest_sh1k" data-fmt="dec1">—</span> per 1,000). Hits don't build the brand.</td></tr>
+    <tr><td class="tfc-l">H3</td><td class="tfc-l">No next step</td><td class="tfc-l"><span class="tfc-tag tfc-bad">Confirmed</span></td><td class="tfc-l">About <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=visits_per_1k" data-fmt="dec1">—</span> profile visits per 1,000 reached, and the profile offers no booking route. DMs aren't in the export, so check them by hand.</td></tr>
+    <tr><td class="tfc-l">H4</td><td class="tfc-l">Reach belongs to the person, not the brand</td><td class="tfc-l"><span class="tfc-tag tfc-bad">Confirmed</span></td><td class="tfc-l">Guest-led posts convert at <span class="tfc-num" data-draw="v" data-source="cuts" data-field="fo1k" data-where="key=guest%7Cyear%7CCelebrity%20or%20guest-led" data-fmt="dec2">—</span> follows per 1,000 reached vs <span class="tfc-num" data-draw="v" data-source="cuts" data-field="fo1k" data-where="key=guest%7Cyear%7COur%20own%20voice" data-fmt="dec2">—</span> for our own voice. Keep the clips, rebuild the ending (Series 4 rules), and grow the clinician series alongside them.</td></tr>
+    <tr><td class="tfc-l">H5</td><td class="tfc-l">Too little volume</td><td class="tfc-l"><span class="tfc-tag tfc-ok">Ruled out</span></td><td class="tfc-l">About <span class="tfc-num" data-draw="v" data-source="facts" data-field="value" data-where="key=posts_per_day" data-fmt="dec1">—</span> feed posts a day. Effort should go into hooks and series, not more posts.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="tfc-sec" id="verdict">
+  <h2 class="tfc-h2">What's working, what isn't, and what to post next</h2>
+  <div class="tfc-grid tfc-g3">
+    <div class="tfc-card" id="v-work"><span class="tfc-tag tfc-ok">Working</span><h3>Keep and scale</h3><ul class="tfc-list">
+      <li><b>Going First clips</b> for reach. Three clips per episode, staggered over 10 days.</li>
+      <li><b>Weekly game</b> (word search, "which stage are you at"). It drives most of the comments, and answers reveal nothing personal.</li>
+      <li><b>Big-number, therapist-approved carousels</b> for saves.</li>
+      <li><b>Specific real stories</b> (the acne reel) and <b>relatable trend sketches</b> (Villain trend, ADHD in everyday moments) for sends.</li>
+      <li><b>Proof content</b>: Wrapped's "400+ new beginnings" and "69,680 minutes" drew sends. Turn them into January posts.</li>
+    </ul></div>
+    <div class="tfc-card" id="v-not"><span class="tfc-tag tfc-bad">Not working</span><h3>Stop or rework</h3><ul class="tfc-list">
+      <li><b>Event recap montages</b>: low reach, zero sends.</li>
+      <li><b>Generic feelings statics</b> and the "we're here to listen" sign-off.</li>
+      <li><b>Illustrated, face-free campaign posts.</b></li>
+      <li><b>Diagnosis-first hooks</b> (OCD, ADHD, depression labels up front).</li>
+      <li><b>15 to 20 hashtags.</b> Cap at 5.</li>
+      <li><b>Stories</b> at under 1% of followers. Today they do no work.</li>
+      <li><b>Repeating a theme back to back</b> ("I'm fine" on 5 and 6 Dec).</li>
+    </ul></div>
+    <div class="tfc-card" id="v-next"><span class="tfc-tag">Post next</span><h3>From 14 Dec, in line with plan v4</h3><ul class="tfc-list">
+      <li><b>Same fight, again</b> (2 a week): wedding-season "Shaadi kab?" and "the function after the fight", with a send line that blames no one.</li>
+      <li><b>What's behind it</b> (2 a week + 1 Hinglish): one clinician, one corner, one life problem ("Sunday dread", "snapping at mum").</li>
+      <li><b>Going First, cut for clips</b> (1 to 2): Ridhi Dogra Ep 6, opening on her struggle line, ending on "DM us" plus the ₹999 intro.</li>
+      <li><b>What's been getting to you?</b> (1): anonymous questions answered on a branded card.</li>
+      <li><b>Spot it</b> game every week, plus a 28 Dec "what people came to us with in 2026" post using Wrapped's real counts.</li>
+      <li>Fix first: bio, highlights, pinned posts, caption template, Linktree handle.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="tfc-sec" id="posts">
+  <h2 class="tfc-h2">Every post, ranked</h2>
+  <p class="tfc-sub">Pick a period and what to rank by. Hooks link to the post on Instagram.</p>
+  <div class="tfc-ctrls">
+    <label for="pt-window">Period</label><select class="dash-select" id="pt-window" aria-label="Period for the post table"><option value="focus">1 Nov to 9 Dec</option><option value="year">Full year (top and bottom 25)</option></select>
+    <label for="pt-sort">Rank by</label><select class="dash-select" id="pt-sort" aria-label="Rank posts by"><option value="reach">Reach</option><option value="sh1k">Sends per 1k</option><option value="sv1k">Saves per 1k</option><option value="follows">Follows</option><option value="comments">Comments</option><option value="er">Engagement rate</option></select>
+    <label for="pt-order">Show</label><select class="dash-select" id="pt-order" aria-label="Best or worst first"><option value="desc">Best first</option><option value="asc">Worst first</option></select>
+  </div>
+  <div class="tfc-card" id="posts-card"><div class="tfc-tablewrap">
+    <table class="tfc-table" data-source="posts" data-row-key="id"><thead><tr><th class="tfc-l" data-field="date">Date</th><th class="tfc-l" data-field="format">Format</th><th class="tfc-l" data-field="pillar">Pillar</th><th class="tfc-l" data-field="hook">Hook (first caption line)</th><th data-field="reach">Reach</th><th data-field="likes">Likes</th><th data-field="comments">Comments</th><th data-field="shares">Sends</th><th data-field="saves">Saves</th><th data-field="follows">Follows</th><th data-field="hashtags">Hashtags</th><th data-source="postrates" data-field="sh1k">Sends per 1k</th><th data-source="postrates" data-field="sv1k">Saves per 1k</th><th data-source="postrates" data-field="er">Engagement rate</th></tr></thead>
+    <tbody data-draw="ptable"></tbody></table></div></div>
+</section>
+
+<details id="notes">
+  <summary>Definitions, caveats and how this was built</summary>
+  <ul class="tfc-list" style="margin-top: var(--cds-gap-sm);">
+    <li><b>Per 1k</b> means per 1,000 accounts reached by that post. <b>Sends</b> are Instagram "shares", mostly by DM. <b>Engagement rate</b> is likes + comments + sends + saves divided by reach.</li>
+    <li><b>Account metrics</b> (views, reach, follows, profile visits, link clicks, interactions) are daily totals from Insights and include any paid or boosted activity. Daily reach counts some people on more than one day, so "per 1,000 daily reach" is a rough guide.</li>
+    <li><b>Left out of rates:</b> two posts whose reach is higher than their views (likely boosted: the 16 Nov "What Dad Never Said" webinar image and the 21 Jan love-language carousel), and four posts that reached under 200 accounts (likely trial reels or not on the grid). They still appear in the post table, flagged.</li>
+    <li><b>Pillars:</b> posts from 1 Nov were tagged by hand; earlier ones from caption keywords, so a few may sit in the wrong pillar. <b>CTA</b> and <b>hook</b> types also come from caption text.</li>
+    <li><b>Publish times</b> in the export look like a US time zone, so this page doesn't analyse time of day. The post table dates may be a day off from IST for late-night posts.</li>
+    <li><b>Likes</b> here come from Insights, not the public count, which is why they differ from the Dec audit doc's figures.</li>
+    <li><b>Not in the exports:</b> DMs, WhatsApp clicks, watch time and non-follower reach share. Pull these from Insights by hand to finish the plan's measurement table.</li>
+    <li><b>Visual review:</b> grid covers and the profile were viewed on the live account on 11 Dec 2026. Reel audio and full carousel slides were not reviewed.</li>
+  </ul>
+</details>
+</div>
+
+<script>
+window.TFC = window.TFC || {};
+TFC.state = { trendMetric: 'views', trendRange: 'year', cutWindow: 'year', ptWindow: 'focus', ptSort: 'reach', ptOrder: 'desc' };
+TFC.C = ['#2E6B55', '#A74A42', '#8FB09C', '#C9955A', '#1B3A2E'];
+TFC.fmt = function (v, kind) {
+  if (v === null || v === undefined || v === '' || (typeof v === 'number' && !isFinite(v))) return 'n/a';
+  const n = +v;
+  switch (kind) {
+    case 'int': return d3.format(',')(Math.round(n));
+    case 'k': return Math.abs(n) >= 10000 ? d3.format('.3~s')(n).replace('k', 'K') : d3.format(',')(Math.round(n));
+    case 'dec0': return d3.format(',.0f')(n);
+    case 'dec1': return d3.format(',.1f')(n);
+    case 'dec2': return d3.format(',.2f')(n);
+    case 'pct0': return d3.format('.0f')(n) + '%';
+    case 'pct1': return d3.format('.1f')(n) + '%';
+    case 'spct': return (n > 0 ? '+' : n < 0 ? '−' : '') + d3.format('.0f')(Math.abs(n)) + '%';
+    default: return String(v);
+  }
+};
+TFC.find = function (rows, where) {
+  if (!rows || !where) return null;
+  const pairs = where.split('&').map((p) => p.split('=').map(decodeURIComponent));
+  return rows.find((r) => pairs.every(([k, val]) => String(r[k]) === val)) || null;
+};
+TFC.tip = function (box) {
+  const t = document.createElement('div');
+  t.className = 'tfc-tip'; t.hidden = true; box.appendChild(t);
+  return {
+    show(ev, lines) {
+      t.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); if (i > 0) d.className = 'tfc-tip-sub'; d.textContent = l; return d; }));
+      t.hidden = false;
+      const r = box.getBoundingClientRect();
+      let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+      const w = t.offsetWidth, h = t.offsetHeight;
+      if (x + w > r.width) x = Math.max(0, ev.clientX - r.left - w - 12);
+      if (y + h > r.height) y = Math.max(0, ev.clientY - r.top - h - 12);
+      t.style.left = x + 'px'; t.style.top = y + 'px';
+    },
+    hide() { t.hidden = true; }
+  };
+};
+TFC.msg = function (el, st, what) {
+  el.replaceChildren();
+  const p = document.createElement('p'); p.className = 'tfc-note';
+  p.textContent = st === 'error' ? what + ' failed to load.' : '—';
+  el.appendChild(p);
+};
+TFC.shortPillar = function (p) { return String(p || '').split(' /')[0].replace(' and ', ' & '); };
+TFC.monthLabel = function (m) { const d = d3.utcParse('%Y-%m')(m); return d ? d3.utcFormat('%b')(d) : m; };
+</script>
+
+<script src="calcs.js"></script>
+
+<script>
+// ---- controls (listen only) ----
+(function () {
+  const bind = (id, key, draws) => document.querySelectorAll('#' + id).forEach((sel) => {
+    sel.addEventListener('change', () => { TFC.state[key] = sel.value; draws.forEach((d) => dash.draw(d)); });
+  });
+  bind('trend-metric', 'trendMetric', ['trend']);
+  bind('cut-window', 'cutWindow', ['cuttable', 'scatter']);
+  bind('trend-range', 'trendRange', ['trend']);
+  document.querySelectorAll('#glance-period').forEach((sel) => sel.addEventListener('change', () => {
+    document.querySelectorAll('#glance-ytd').forEach((g) => { g.hidden = sel.value !== 'ytd'; });
+    document.querySelectorAll('#glance-recent').forEach((g) => { g.hidden = sel.value !== 'recent'; });
+  }));
+  bind('pt-window', 'ptWindow', ['ptable']);
+  bind('pt-sort', 'ptSort', ['ptable']);
+  bind('pt-order', 'ptOrder', ['ptable']);
+  document.querySelectorAll('[data-sw]').forEach((s) => { s.style.background = TFC.C[+s.dataset.sw] || TFC.C[0]; });
+})();
+</script>
+
+<script src="charts.js"></script>
+
+<footer class="site-foot"><span>The Full Circle · Marketing team</span><span>Data: Instagram Insights exports, 1 Jan to 10 Dec 2026, and the live @thefullcirclein profile on 11 Dec 2026</span></footer>
+</main>
+<script>dash.start();</script>
+</body>
+</html>
