@@ -18,7 +18,7 @@ dash.draw('trend', (el) => {
   const m = TFC.state.trendMetric;
   const parse = d3.utcParse('%Y-%m-%d');
   const full = TFC.state.trendRange === 'year', from = full ? '2026-01-01' : '2026-11-01';
-  const rows = d.data.filter((r) => r.date >= from && r.date <= '2026-12-10' && r[m] !== null && r[m] !== '').map((r) => ({ date: parse(r.date), v: +r[m] }));
+  const rows = d.data.filter((r) => r.date >= from && r.date <= '2026-12-10' && r[m] !== null && r[m] !== '').map((r) => ({ date: parse(r.date), v: +r[m], raw: r }));
   rows.forEach((r, i) => { r.avg = d3.mean(rows.slice(Math.max(0, i - 6), i + 1), (q) => q.v); });
   const posts = p.status === 'ok' ? p.data.filter((r) => r.date >= from).map((r) => ({ ...r, d: parse(r.date), reach: +r.reach })) : [];
   el.replaceChildren();
@@ -36,15 +36,39 @@ dash.draw('trend', (el) => {
     svg.append('path').datum(rows).attr('fill', 'none').style('stroke', TFC.C[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.date)).y((r) => y(r.v)));
   }
   const tip = TFC.tip(el);
-  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.date)).attr('cy', (r) => y(r.v)).attr('r', full ? 3 : 3.5).style('fill', full ? 'transparent' : TFC.C[0])
-    .on('pointermove', (ev, r) => tip.show(ev, [TFC.fmt(r.v, 'int') + ' ' + m.replace('_', ' '), d3.utcFormat('%a %-d %b')(r.date), '7-day average ' + TFC.fmt(r.avg, 'int')])).on('pointerleave', () => tip.hide());
+  if (!full) svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.date)).attr('cy', (r) => y(r.v)).attr('r', 3.5).style('fill', TFC.C[0]).style('pointer-events', 'none');
+  // hover anywhere on the chart: crosshair plus every number for that day
+  const names = [['views', 'Views'], ['reach', 'Accounts reached'], ['follows', 'New follows'], ['profile_visits', 'Profile visits'], ['interactions', 'Interactions'], ['link_clicks', 'Link clicks']];
+  const postsByDay = d3.group(posts, (q) => q.date);
+  const focus = svg.append('g').style('display', 'none').style('pointer-events', 'none');
+  const fline = focus.append('line').attr('y1', M.t).attr('y2', H - M.b).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+  const fdot = focus.append('circle').attr('r', 5).style('fill', TFC.C[0]).style('stroke', '#fff').attr('stroke-width', 2);
+  const fval = focus.append('text').attr('class', 'tfc-vlab').attr('text-anchor', 'middle').style('font-weight', 600);
+  const near = d3.bisector((r) => r.date).center;
+  svg.append('rect').attr('x', M.l).attr('y', M.t).attr('width', W - M.l - M.r).attr('height', H - M.b - M.t).style('fill', 'transparent').style('cursor', 'crosshair')
+    .on('pointermove', (ev) => {
+      const r = rows[near(rows, x.invert(d3.pointer(ev)[0]))];
+      if (!r) return;
+      const cx = x(r.date), cy = y(r.v);
+      focus.style('display', null);
+      fline.attr('x1', cx).attr('x2', cx);
+      fdot.attr('cx', cx).attr('cy', cy);
+      fval.attr('x', cx).attr('y', Math.max(M.t + 10, cy - 10)).text(TFC.fmt(r.v, 'int'));
+      const lines = [d3.utcFormat('%a %-d %b %Y')(r.date)];
+      names.forEach(([k, label]) => { const val = r.raw[k]; if (val !== null && val !== undefined && val !== '') lines.push((k === m ? '▸ ' : '') + label + ': ' + TFC.fmt(val, 'int')); });
+      lines.push('7-day average (' + names.find((n) => n[0] === m)[1].toLowerCase() + '): ' + TFC.fmt(r.avg, 'int'));
+      (postsByDay.get(r.raw.date) || []).forEach((q) => lines.push('Posted: ' + Array.from(q.hook).slice(0, 48).join('') + '… (' + q.format + ', ' + TFC.fmt(q.reach, 'int') + ' reached)'));
+      tip.show(ev, lines);
+    })
+    .on('pointerleave', () => { focus.style('display', 'none'); tip.hide(); });
   // post markers
   const py = H - M.b + 66;
   const rr = d3.scaleSqrt().domain([0, d3.max(posts, (q) => q.reach) || 1]).range([2, 12]);
   svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', py).attr('y2', py).style('stroke', 'var(--cds-chart-grid)');
   svg.append('g').selectAll('circle').data(posts).join('circle').attr('cx', (q) => x(q.d)).attr('cy', py).attr('r', (q) => rr(q.reach))
     .style('fill', TFC.C[1]).style('fill-opacity', 0.55).style('stroke', TFC.C[1])
-    .on('pointermove', (ev, q) => tip.show(ev, [q.hook.slice(0, 80), q.date + ' · ' + q.format + ' · ' + TFC.fmt(q.reach, 'int') + ' reached'])).on('pointerleave', () => tip.hide());
+    .style('cursor', 'pointer')
+    .on('pointermove', (ev, q) => tip.show(ev, [Array.from(q.hook).slice(0, 80).join(''), q.date + ' · ' + q.format + ' · ' + q.pillar, 'Reached: ' + TFC.fmt(q.reach, 'int') + ' · Views: ' + TFC.fmt(q.views, 'int'), 'Likes: ' + TFC.fmt(q.likes, 'int') + ' · Comments: ' + TFC.fmt(q.comments, 'int'), 'Sends: ' + TFC.fmt(q.shares, 'int') + ' · Saves: ' + TFC.fmt(q.saves, 'int') + ' · Follows: ' + TFC.fmt(q.follows, 'int')])).on('pointerleave', () => tip.hide());
   const big = posts.filter((q) => !q.flag).sort((a, b) => b.reach - a.reach).slice(0, W < 520 ? 1 : full ? 4 : 3).sort((a, b) => a.d - b.d);
   svg.append('g').selectAll('text').data(big).join('text').attr('x', (q) => x(q.d)).attr('y', (q, i) => py - 14 - (i % 2) * 12).attr('text-anchor', (q) => (x(q.d) > W - 90 ? 'end' : x(q.d) < M.l + 60 ? 'start' : 'middle'))
     .text((q) => TFC.shortPillar(q.pillar).replace('Going First', 'GF') + ' · ' + TFC.fmt(q.reach, 'k'));
@@ -64,8 +88,12 @@ dash.draw('mbar', (el) => {
   const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => +d[f]) || 1]).range([H - M.b, M.t]);
   const tip = TFC.tip(el);
   svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.month)).attr('width', x.bandwidth()).attr('y', (d) => y(+d[f])).attr('height', (d) => H - M.b - y(+d[f]))
-    .style('fill', (d) => (d.month === '2026-12' ? 'var(--cds-chart-muted)' : TFC.C[0])).attr('rx', 2)
-    .on('pointermove', (ev, d) => tip.show(ev, [d.label, TFC.fmt(d[f], 'int')])).on('pointerleave', () => tip.hide());
+    .style('fill', (d) => (d.month === '2026-12' ? 'var(--cds-chart-muted)' : TFC.C[0])).attr('rx', 2).style('pointer-events', 'none');
+  const label = { views: 'Account views', follows: 'New follows', med_reach: 'Median reach per post' }[f] || f;
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.month) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', M.t).attr('height', H - M.b - M.t).style('fill', 'transparent').style('cursor', 'pointer')
+    .on('pointerenter', function () { d3.select(this).style('fill', 'rgba(46, 107, 85, .08)'); })
+    .on('pointermove', (ev, d) => tip.show(ev, [d.label, '▸ ' + label + ': ' + TFC.fmt(d[f], 'int'), ...(f === 'views' ? [] : ['Account views: ' + TFC.fmt(d.views, 'int')]), ...(f === 'follows' ? [] : ['New follows: ' + TFC.fmt(d.follows, 'int')]), 'Interactions: ' + TFC.fmt(d.interactions, 'int'), 'Link clicks: ' + TFC.fmt(d.link_clicks, 'int'), 'Feed posts: ' + d.posts + ' (' + d.reels + ' reels, ' + d.carousels + ' carousels, ' + d.images + ' images)', ...(f === 'med_reach' ? [] : ['Median reach per post: ' + TFC.fmt(d.med_reach, 'int')]), 'Sends / saves per 1k: ' + TFC.fmt(d.sh1k, 'dec1') + ' / ' + TFC.fmt(d.sv1k, 'dec1')]))
+    .on('pointerleave', function () { d3.select(this).style('fill', 'transparent'); tip.hide(); });
   svg.append('g').selectAll('text').data(rows).join('text').attr('x', (d) => x(d.month) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => TFC.monthLabel(d.month).slice(0, W < 360 ? 1 : 3));
   if (x.bandwidth() > 26) svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'tfc-vlab').attr('x', (d) => x(d.month) + x.bandwidth() / 2).attr('y', (d) => y(+d[f]) - 4).attr('text-anchor', 'middle').style('font-size', '10px').text((d) => TFC.fmt(d[f], 'k'));
 });
@@ -121,7 +149,8 @@ dash.draw('scatter', (el) => {
   const tip = TFC.tip(el);
   svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.reach)).attr('cy', (r) => y(r.sh)).attr('r', 6)
     .style('fill', (r) => TFC.C[Math.max(0, fmts.indexOf(r.format))]).style('fill-opacity', 0.8)
-    .on('pointermove', (ev, r) => tip.show(ev, [r.hook.slice(0, 80), r.date + ' · ' + r.pillar, TFC.fmt(r.reach, 'int') + ' reached · ' + TFC.fmt(r.sh, 'dec1') + ' sends per 1k'])).on('pointerleave', () => tip.hide());
+    .style('cursor', 'pointer')
+    .on('pointermove', (ev, r) => tip.show(ev, [Array.from(r.hook).slice(0, 80).join(''), r.date + ' · ' + r.format + ' · ' + r.pillar, 'Reached: ' + TFC.fmt(r.reach, 'int') + ' · Views: ' + TFC.fmt(r.views, 'int'), 'Likes: ' + TFC.fmt(r.likes, 'int') + ' · Comments: ' + TFC.fmt(r.comments, 'int'), 'Sends: ' + TFC.fmt(r.shares, 'int') + ' (' + TFC.fmt(r.sh, 'dec1') + ' per 1k) · Saves: ' + TFC.fmt(r.saves, 'int'), 'Follows: ' + TFC.fmt(r.follows, 'int')])).on('pointerleave', () => tip.hide());
   const lab = new Set([...rows.slice().sort((a, b) => b.reach - a.reach).slice(0, 1), ...rows.slice().sort((a, b) => b.sh - a.sh).slice(0, W < 520 ? 1 : 2)]);
   svg.append('g').selectAll('text').data([...lab]).join('text').attr('x', (r) => x(r.reach) + (x(r.reach) > W - 140 ? -9 : 9)).attr('y', (r) => y(r.sh) + 4)
     .attr('text-anchor', (r) => (x(r.reach) > W - 140 ? 'end' : 'start')).text((r) => r.hook.replace(/^[^A-Za-z“"]+/, '').slice(0, 26) + '…');
@@ -158,8 +187,11 @@ dash.draw('stories', (el) => {
   svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).tickValues([30, 100, 300, 1000, 3000, 10000]).tickFormat((v) => TFC.fmt(v, 'k'))).call((g) => g.select('.domain').remove());
   const tip = TFC.tip(el);
   svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.id)).attr('width', x.bandwidth()).attr('y', (r) => y(r.reach)).attr('height', (r) => H - M.b - y(r.reach)).attr('rx', 1)
-    .style('fill', (r) => (med && r.reach > med * 5 ? TFC.C[1] : TFC.C[0]))
-    .on('pointermove', (ev, r) => tip.show(ev, [r.caption, r.date + ' · ' + TFC.fmt(r.reach, 'int') + ' reached · ' + r.replies + ' replies'])).on('pointerleave', () => tip.hide());
+    .style('fill', (r) => (med && r.reach > med * 5 ? TFC.C[1] : TFC.C[0])).style('pointer-events', 'none');
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.id) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', M.t).attr('height', H - M.b - M.t).style('fill', 'transparent').style('cursor', 'pointer')
+    .on('pointerenter', function () { d3.select(this).style('fill', 'rgba(46, 107, 85, .08)'); })
+    .on('pointermove', (ev, r) => tip.show(ev, [r.date + ' · ' + r.caption, 'Views: ' + TFC.fmt(r.views, 'int'), 'Reached: ' + TFC.fmt(r.reach, 'int'), 'Profile visits: ' + TFC.fmt(r.profile_visits, 'int'), 'Replies: ' + TFC.fmt(r.replies, 'int') + ' · Sends: ' + TFC.fmt(r.shares, 'int'), 'Sticker taps: ' + TFC.fmt(r.sticker_taps, 'int') + ' · Link clicks: ' + TFC.fmt(r.link_clicks, 'int')]))
+    .on('pointerleave', function () { d3.select(this).style('fill', 'transparent'); tip.hide(); });
   if (med) {
     svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(med)).attr('y2', y(med)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
     svg.append('text').attr('x', W - M.r).attr('y', y(med) - 4).attr('text-anchor', 'end').text('Median ' + TFC.fmt(med, 'int'));

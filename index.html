@@ -57,8 +57,9 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 .tfc-chart .tfc-vlab { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
 .tfc-chart .domain, .tfc-chart .tick line { stroke: var(--cds-chart-axis); }
 .tfc-chart .tfc-gridl line { stroke: var(--cds-chart-grid); }
-.tfc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 6px; padding: 6px 8px; font-size: var(--cds-font-size-caption); max-width: 260px; z-index: 5; line-height: 1.4; }
+.tfc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 6px; padding: 6px 8px; font-size: var(--cds-font-size-caption); max-width: 300px; z-index: 5; line-height: 1.45; }
 .tfc-tip .tfc-tip-sub { color: var(--cds-text-secondary); }
+.tfc-tip div:first-child { font-weight: 600; color: var(--color-fg); }
 .tfc-ctrls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .tfc-tablewrap { overflow-x: auto; }
 .tfc-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }

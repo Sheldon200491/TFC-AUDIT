@@ -23,7 +23,7 @@
     start: function () {
       runAll();
       var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(runAll, 150); });
-      new MutationObserver(runAll).observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+      new MutationObserver(function (recs) { if (recs.some(function (r) { return !r.target.classList.contains('tfc-tip'); })) runAll(); }).observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
     }
   };
   function run(name) {
