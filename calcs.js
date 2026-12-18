@@ -2,13 +2,13 @@
 dash.calc('kpis', {
   inputs: ['daily'],
   title: 'Headline daily averages',
-  description: 'Daily average of each account metric, 1 Nov to 10 Dec 2026 vs 22 Sep to 31 Oct (reach data starts 1 Oct), and the change.',
+  description: 'Daily average of each account metric, 1 Nov to 17 Dec 2026 vs 15 Sep to 31 Oct (47 days each), and the change.',
   fn: (daily) => ['views', 'reach', 'follows', 'profile_visits', 'link_clicks', 'interactions'].map((metric) => {
     const avg = (from, to) => {
       const v = daily.filter((r) => r.date >= from && r.date <= to && r[metric] !== null && r[metric] !== '').map((r) => +r[metric]);
       return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
     };
-    const cur = avg('2026-11-01', '2026-12-10'), prior = avg('2026-09-22', '2026-10-31');
+    const cur = avg('2026-11-01', '2026-12-17'), prior = avg('2026-09-15', '2026-10-31');
     return { metric, cur, prior, change: prior ? (cur / prior - 1) * 100 : null };
   })
 });
@@ -75,7 +75,7 @@ dash.calc('monthly', {
     const reach = d3.sum(clean, (p) => +p.reach);
     const best = clean.slice().sort((a, b) => +b.reach - +a.reach)[0];
     return {
-      month, label: d3.utcFormat('%b %Y')(d3.utcParse('%Y-%m')(month)) + (month === '2026-12' ? ' (1–10)' : ''),
+      month, label: d3.utcFormat('%b %Y')(d3.utcParse('%Y-%m')(month)) + (month === '2026-12' ? ' (1–17)' : ''),
       posts: all.length, reels: all.filter((p) => p.format === 'Reel').length,
       carousels: all.filter((p) => p.format === 'Carousel').length, images: all.filter((p) => p.format === 'Image').length,
       med_reach: clean.length ? d3.median(clean, (p) => +p.reach) : null,
@@ -100,12 +100,13 @@ dash.calc('facts', {
     const games = focus.filter((p) => p.pillar === 'Games and prompts');
     const ranked = clean.slice().sort((a, b) => +b.reach - +a.reach);
     const top10 = ranked.slice(0, 10), rest = ranked.slice(10);
-    const followers = +profile.find((r) => r.metric === 'followers').value;
+    const pv = (m) => +profile.find((r) => r.metric === m).value;
+    const followers = pv('followers');
     const storyMedian = d3.median(stories, (s) => +s.reach);
-    const days = daily.filter((r) => r.date >= '2026-11-01' && r.date <= '2026-12-10' && r.reach !== null && r.profile_visits !== null && r.follows !== null);
+    const days = daily.filter((r) => r.date >= '2026-11-01' && r.date <= '2026-12-17' && r.reach !== null && r.profile_visits !== null && r.follows !== null);
     return [
       ['focus_posts', focusAll.length],
-      ['posts_per_day', focusAll.length / 39],
+      ['posts_per_day', focusAll.length / 47],
       ['gf_posts_focus', gf.length],
       ['gf_reach_share', (sum(gf, 'reach') / sum(focus, 'reach')) * 100],
       ['gf_follows_focus', sum(gf, 'follows')],
@@ -123,8 +124,14 @@ dash.calc('facts', {
       ['visits_per_1k', (sum(days, 'profile_visits') / sum(days, 'reach')) * 1000],
       ['follows_per_1k_acct', (sum(days, 'follows') / sum(days, 'reach')) * 1000],
       ['ytd_posts', posts.filter((p) => p.date >= '2026-01-01').length],
-      ['ytd_posts_per_week', posts.filter((p) => p.date >= '2026-01-01').length / (343 / 7)],
-      ['ytd_med_reach', d3.median(clean.filter((p) => p.date >= '2026-01-01'), (p) => +p.reach)]
+      ['ytd_posts_per_week', posts.filter((p) => p.date >= '2026-01-01').length / (351 / 7)],
+      ['ytd_med_reach', d3.median(clean.filter((p) => p.date >= '2026-01-01'), (p) => +p.reach)],
+      ['follows_ytd', sum(daily.filter((r) => r.date >= '2026-01-01'), 'follows')],
+      ['follows_recent', sum(daily.filter((r) => r.date >= '2026-11-01'), 'follows')],
+      ['net_ytd', sum(daily.filter((r) => r.date >= '2026-01-01'), 'follows') - pv('unfollows_ytd')],
+      ['net_recent', sum(daily.filter((r) => r.date >= '2026-11-01'), 'follows') - pv('unfollows_recent')],
+      ['unfollow_rate_ytd', (pv('unfollows_ytd') / sum(daily.filter((r) => r.date >= '2026-01-01'), 'follows')) * 100],
+      ['unfollow_rate_recent', (pv('unfollows_recent') / sum(daily.filter((r) => r.date >= '2026-11-01'), 'follows')) * 100]
     ].map(([key, value]) => ({ key, value }));
   }
 });
@@ -132,10 +139,11 @@ dash.calc('facts', {
 dash.calc('ytd', {
   inputs: ['daily'],
   title: 'Year to date',
-  fn: (daily) => ['views', 'follows', 'link_clicks', 'interactions'].map((metric) => {
+  description: 'Totals and daily averages for 1 Jan to 17 Dec 2026, and the daily average since 1 Jul compared with 1 Jan to 30 Jun.',
+  fn: (daily) => ['views', 'reach', 'profile_visits', 'follows', 'link_clicks', 'interactions'].map((metric) => {
     const vals = (from, to) => daily.filter((r) => r.date >= from && r.date <= to && r[metric] !== null && r[metric] !== '').map((r) => +r[metric]);
     const mean = (v) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
-    const all = vals('2026-01-01', '2026-12-10'), h1 = mean(vals('2026-01-01', '2026-06-30')), h2 = mean(vals('2026-07-01', '2026-12-10'));
-    return { metric, total: all.reduce((a, b) => a + b, 0), days: all.length, h1_avg: h1, h2_avg: h2, change: h1 ? (h2 / h1 - 1) * 100 : null };
+    const all = vals('2026-01-01', '2026-12-17'), h1 = mean(vals('2026-01-01', '2026-06-30')), h2 = mean(vals('2026-07-01', '2026-12-17'));
+    return { metric, total: all.reduce((a, b) => a + b, 0), avg: mean(all), days: all.length, h1_avg: h1, h2_avg: h2, change: h1 ? (h2 / h1 - 1) * 100 : null };
   })
 });

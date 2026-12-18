@@ -18,13 +18,13 @@ dash.draw('trend', (el) => {
   const m = TFC.state.trendMetric;
   const parse = d3.utcParse('%Y-%m-%d');
   const full = TFC.state.trendRange === 'year', from = full ? '2026-01-01' : '2026-11-01';
-  const rows = d.data.filter((r) => r.date >= from && r.date <= '2026-12-10' && r[m] !== null && r[m] !== '').map((r) => ({ date: parse(r.date), v: +r[m], raw: r }));
+  const rows = d.data.filter((r) => r.date >= from && r.date <= '2026-12-17' && r[m] !== null && r[m] !== '').map((r) => ({ date: parse(r.date), v: +r[m], raw: r }));
   rows.forEach((r, i) => { r.avg = d3.mean(rows.slice(Math.max(0, i - 6), i + 1), (q) => q.v); });
   const posts = p.status === 'ok' ? p.data.filter((r) => r.date >= from).map((r) => ({ ...r, d: parse(r.date), reach: +r.reach })) : [];
   el.replaceChildren();
   const W = Math.max(300, el.clientWidth), H = 320, M = { t: 16, r: 18, b: 106, l: 54 };
-  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Daily ' + m.replace('_', ' ') + (full ? ' from 1 Jan' : ' from 1 Nov') + ' to 10 Dec 2026, with feed posts marked by reach');
-  const x = d3.scaleUtc().domain([parse(from), parse('2026-12-10')]).range([M.l, W - M.r]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Daily ' + m.replace('_', ' ') + (full ? ' from 1 Jan' : ' from 1 Nov') + ' to 17 Dec 2026, with feed posts marked by reach');
+  const x = d3.scaleUtc().domain([parse(from), parse('2026-12-17')]).range([M.l, W - M.r]);
   const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.v) || 1]).nice().range([H - M.b, M.t]);
   svg.append('g').attr('class', 'tfc-gridl').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r)).tickFormat('')).call((g) => g.select('.domain').remove());
   svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => TFC.fmt(v, 'k'))).call((g) => g.select('.domain').remove());
@@ -181,7 +181,7 @@ dash.draw('stories', (el) => {
   const med = f.status === 'ok' && Array.isArray(f.data) ? +(TFC.find(f.data, 'key=story_median') || {}).value : null;
   el.replaceChildren();
   const W = Math.max(300, el.clientWidth), H = 260, M = { t: 12, r: 12, b: 28, l: 48 };
-  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Reach of each story from 1 Nov to 8 Dec on a log scale, with the median marked');
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Reach of each story from 1 Jan to 17 Dec on a log scale, with the median marked');
   const x = d3.scaleBand().domain(rows.map((r) => r.id)).range([M.l, W - M.r]).padding(0.3);
   const y = d3.scaleLog().domain([30, d3.max(rows, (r) => r.reach) * 1.2]).range([H - M.b, M.t]).clamp(true);
   svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).tickValues([30, 100, 300, 1000, 3000, 10000]).tickFormat((v) => TFC.fmt(v, 'k'))).call((g) => g.select('.domain').remove());
